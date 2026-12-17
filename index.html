@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rug Flag Checker: spot meme coin red flags in plain English</title>
+<meta name="description" content="Paste a Solana meme coin address and see its red flags explained in plain English. Free. Not financial advice.">
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #e9ecf1; --muted: #9aa3b2;
+    --high: #ff5c5c; --high-bg: #3a1717; --med: #ffb547; --med-bg: #3a2b12; --low: #7fb2ff; --low-bg: #16243a;
+    --accent: #8b7bff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input { flex: 1 1 320px; min-width: 0; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1rem; }
+  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  button { padding: 14px 20px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .warn-box { margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .9rem; }
+  .warn-box strong { color: var(--text); }
+  #out { margin-top: 26px; }
+  .token { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .token img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card); }
+  .token .name { font-weight: 700; font-size: 1.2rem; }
+  .token .mint { color: var(--muted); font-size: .8rem; word-break: break-all; }
+  .headline { font-size: 1.35rem; font-weight: 700; margin: 14px 0; padding: 14px 16px; border-radius: 12px; }
+  .headline.high { background: var(--high-bg); color: var(--high); }
+  .headline.medium { background: var(--med-bg); color: var(--med); }
+  .headline.none { background: var(--card); color: var(--text); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 18px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: .78rem; }
+  .stat .v { font-weight: 700; font-size: 1.1rem; }
+  .ai { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .ai h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin: 0 0 6px; }
+  .flag { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid; background: var(--card); }
+  .flag.high { border-color: var(--high); } .flag.medium { border-color: var(--med); } .flag.low { border-color: var(--low); }
+  .flag .tag { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .flag.high .tag { background: var(--high-bg); color: var(--high); }
+  .flag.medium .tag { background: var(--med-bg); color: var(--med); }
+  .flag.low .tag { background: var(--low-bg); color: var(--low); }
+  .flag h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .flag .finding { color: var(--muted); font-size: .92rem; margin: 0 0 6px; }
+  .flag p { margin: 0; }
+  h4 { margin: 22px 0 8px; color: var(--muted); font-weight: 600; }
+  .error { background: var(--high-bg); color: var(--high); padding: 12px 14px; border-radius: 10px; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 14px; }
+  a { color: var(--accent); }
+  .spinner { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rug Flag Checker</h1>
+  <p class="sub">Paste a Solana meme coin address. We'll show its red flags and explain each one in plain English.</p>
+
+  <form id="f">
+    <input id="token" name="token" placeholder="Token address or pump.fun / DexScreener link" autocomplete="off" spellcheck="false" required>
+    <button id="go" type="submit">Check red flags</button>
+  </form>
+
+  <div class="warn-box">
+    <strong>This tool only looks for red flags.</strong> It can't tell you a coin is safe, and it never tells you to buy or sell. Plenty of coins with zero flags still go to zero. Not financial advice.
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <!-- Ad slot: paste your ad network's code here once approved. -->
+  <div id="ad-slot"></div>
+
+  <footer>
+    Data from the public RugCheck.xyz API. Explanations written with help from Claude (AI) and can be wrong.
+    This site is for education only and is not financial advice. Crypto is risky; only ever risk money you can afford to lose.
+  </footer>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const label = { high: "Serious", medium: "Warning", low: "Minor" };
+
+function stat(k, v) { return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+
+function render(r) {
+  const cls = r.counts.high ? "high" : r.counts.medium ? "medium" : "none";
+  const s = r.stats;
+  const money = (n) => n == null ? "n/a" : "$" + Number(n).toLocaleString("en-US");
+  let html = `
+    <div class="token">
+      ${r.image && /^https:\/\//.test(r.image) ? `<img src="${esc(r.image)}" alt="" referrerpolicy="no-referrer">` : ""}
+      <div><div class="name">${esc(r.name)} ${r.symbol ? "(" + esc(r.symbol) + ")" : ""}</div>
+      <div class="mint">${esc(r.mint)}</div></div>
+    </div>
+    <div class="headline ${cls}">${esc(r.headline)}</div>
+    <div class="stats">
+      ${stat("Liquidity", money(s.liquidityUsd))}
+      ${stat("Liquidity locked", s.liquidityLockedPct == null ? "n/a" : s.liquidityLockedPct + "%")}
+      ${stat("Top 10 wallets own", s.top10Pct + "%")}
+      ${stat("Holders", s.holders == null ? "n/a" : Number(s.holders).toLocaleString("en-US"))}
+    </div>`;
+  if (r.aiSummary) {
+    html += `<div class="ai"><h2>In plain English</h2><p>${esc(r.aiSummary)}</p></div>`;
+  }
+  for (const f of r.flags) {
+    html += `<div class="flag ${f.severity}"><span class="tag">${label[f.severity]}</span>
+      <h3>${esc(f.title)}</h3><p class="finding">${esc(f.finding)}</p><p>${esc(f.explain)}</p></div>`;
+  }
+  if (r.extraRisks.length) {
+    html += `<h4>Other things RugCheck flagged</h4>`;
+    for (const e of r.extraRisks) {
+      html += `<div class="flag ${e.level}"><span class="tag">${label[e.level]}</span>
+        <h3>${esc(e.name)}</h3><p>${esc(e.description)}${e.value ? " (" + esc(e.value) + ")" : ""}</p></div>`;
+    }
+  }
+  if (!r.flags.length && !r.extraRisks.length) {
+    html += `<p>None of our checks tripped. That only means this coin passed a few common tests, not that it's safe. Scams change tactics all the time.</p>`;
+  }
+  html += `<p class="muted">Checked ${new Date(r.checkedAt).toLocaleString()}. Data can change in minutes, so check again before doing anything.</p>`;
+  $("#out").innerHTML = html;
+}
+
+$("#f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const token = $("#token").value.trim();
+  if (!token) return;
+  $("#go").disabled = true;
+  $("#out").innerHTML = `<p class="spinner">Checking… this takes a few seconds.</p>`;
+  try {
+    const res = await fetch("/api/check?token=" + encodeURIComponent(token));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    render(data);
+    history.replaceState(null, "", "?token=" + encodeURIComponent(data.mint));
+  } catch (err) {
+    $("#out").innerHTML = `<div class="error">${esc(err.message)}</div>`;
+  } finally {
+    $("#go").disabled = false;
+  }
+});
+
+// Shareable links: ?token=<address> runs the check on load.
+const pre = new URLSearchParams(location.search).get("token");
+if (pre) { $("#token").value = pre; $("#f").requestSubmit(); }
+</script>
+</body>
+</html>
